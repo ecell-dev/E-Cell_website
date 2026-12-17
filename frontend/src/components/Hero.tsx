@@ -3,8 +3,11 @@ import { motion } from 'framer-motion';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { staggerContainer, fadeInUp } from '../animations/variants';
 import ThreeDLogo from './ThreeDLogo';
+import { useEmergeExperience } from '../contexts/EmergeContext';
 
 export default function Hero() {
+  const { openEmergeExperience } = useEmergeExperience();
+
   const handleScroll = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -68,10 +71,10 @@ export default function Hero() {
 
             <motion.div variants={fadeInUp} className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
               <button
-                onClick={() => handleScroll('initiatives')}
+                onClick={openEmergeExperience}
                 className="btn-primary flex items-center gap-2 justify-center"
               >
-                Explore Initiatives <ArrowRight size={16} />
+                Register Now <ArrowRight size={16} />
               </button>
               <Link
                 to="/about"

@@ -61,8 +61,12 @@ function clearCachedRole(uid: string) {
   try { localStorage.removeItem(ROLE_CACHE_KEY(uid)); } catch { /* ignore */ }
 }
 
-// ── Firestore role fetch (best-effort, falls back to cache) ──────────────────
-async function fetchRole(uid: string): Promise<UserRole | null> {
+// ── Firestore role fetch (best-effort, falls back to allowlist / cache) ──────
+async function fetchRole(uid: string, email?: string | null): Promise<UserRole | null> {
+  if (email && ALLOWED_ECELL_EMAILS.includes(email.toLowerCase())) {
+    cacheRole(uid, 'ecell_member');
+    return 'ecell_member';
+  }
   try {
     const snap = await getDoc(doc(db, 'users', uid));
     if (snap.exists()) {
@@ -136,8 +140,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const user = credential.user;
     const uid  = user.uid;
 
-    // Check Firestore (or cache) for existing role
-    const existingRole = await fetchRole(uid);
+    // Check Firestore (or allowlist / cache) for existing role
+    const existingRole = await fetchRole(uid, user.email);
 
     if (!existingRole) {
       // First-time Google sign-in — determine role by email
@@ -209,7 +213,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         // 2. Async Firestore fetch to get the authoritative role
-        const freshRole = await fetchRole(user.uid);
+        const freshRole = await fetchRole(user.uid, user.email);
         setUserRole(freshRole);
         setRoleLoading(false);
       } else {

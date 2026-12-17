@@ -154,11 +154,16 @@ export default function GlobalBackground() {
     };
     window.addEventListener('resize', onResize);
 
-    // ── Animate ──────────────────────────────────────────────────────────────
-    let animId: number;
+    // ── Animate (pauses automatically when fullscreen video overlay is active) ──
+    let animId: number | null = null;
+    let paused = false;
     const startTime = performance.now();
-    
+
     const animate = () => {
+      if (paused) {
+        animId = null;
+        return;
+      }
       animId = requestAnimationFrame(animate);
       const t = (performance.now() - startTime) / 1000;
 
@@ -172,10 +177,26 @@ export default function GlobalBackground() {
 
       renderer.render(scene, camera);
     };
+
+    const onOverlayToggle = (e: Event) => {
+      const detail = (e as CustomEvent<{ active?: boolean }>).detail;
+      const nextPaused = Boolean(detail?.active);
+      if (nextPaused === paused) return;
+      paused = nextPaused;
+      if (paused && animId !== null) {
+        cancelAnimationFrame(animId);
+        animId = null;
+      } else if (!paused && animId === null) {
+        animate();
+      }
+    };
+    window.addEventListener('ecell:overlay-active', onOverlayToggle);
+
     animate();
 
     return () => {
-      cancelAnimationFrame(animId);
+      if (animId !== null) cancelAnimationFrame(animId);
+      window.removeEventListener('ecell:overlay-active', onOverlayToggle);
       window.removeEventListener('mousemove', onMouse);
       window.removeEventListener('resize', onResize);
       renderer.dispose();

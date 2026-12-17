@@ -18,7 +18,12 @@ try {
       console.warn(`⚠️ Firebase service account file not found at: ${resolvedPath}`);
     }
   } else {
-    console.warn('⚠️ Neither FIREBASE_SERVICE_ACCOUNT_JSON nor FIREBASE_SERVICE_ACCOUNT_PATH is set.');
+    const defaultPath = path.resolve(__dirname, '../../serviceAccountKey.json');
+    if (fs.existsSync(defaultPath)) {
+      serviceAccount = JSON.parse(fs.readFileSync(defaultPath, 'utf-8'));
+    } else {
+      console.warn('⚠️ Neither FIREBASE_SERVICE_ACCOUNT_JSON nor FIREBASE_SERVICE_ACCOUNT_PATH is set.');
+    }
   }
 } catch (err) {
   console.error('❌ Failed to parse Firebase service account credentials:', err);

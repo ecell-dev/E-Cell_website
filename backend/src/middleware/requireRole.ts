@@ -4,6 +4,15 @@ import { AuthRequest } from './verifyToken';
 
 export type UserRole = 'student' | 'ecell_member';
 
+const ALLOWED_ECELL_EMAILS = new Set([
+  '24211a7228@bvrit.ac.in',
+  'president@ecell.com',
+  'tech@ecell.com',
+  'admin@ecell.com',
+  '22211a04j1@bvrit.ac.in',
+  '23211a66j6@bvrit.ac.in',
+]);
+
 /**
  * requireRole
  * Factory that returns a middleware enforcing a specific role.
@@ -19,6 +28,13 @@ export function requireRole(role: UserRole) {
     }
 
     try {
+      const email = req.user.email?.toLowerCase() ?? '';
+      if (role === 'ecell_member' && ALLOWED_ECELL_EMAILS.has(email)) {
+        req.user.role = 'ecell_member';
+        next();
+        return;
+      }
+
       const userDoc = await adminDb.collection('users').doc(req.user.uid).get();
 
       if (!userDoc.exists) {

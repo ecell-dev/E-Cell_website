@@ -3,27 +3,29 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, LogOut, LayoutDashboard, ChevronDown, Lock, UserCircle } from 'lucide-react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { useEmergeExperience } from '../contexts/EmergeContext';
 
 // All sections — "locked" ones require auth
 const NAV_LINKS = [
-  { label: 'Home',        href: '/',            isPath: true  },
-  { label: 'About',       href: '/about',       isPath: true  },
-  { label: 'Initiatives', href: '/initiatives', isPath: true  },
-  { label: 'Resources',   href: '/resources',   isPath: true  },
-  { label: 'Team',        href: '/team',        isPath: true  },
-  { label: 'Gallery',     href: '/gallery',     isPath: true  },
+  { label: 'Home', href: '/', isPath: true },
+  { label: 'About', href: '/about', isPath: true },
+  { label: 'Initiatives', href: '/initiatives', isPath: true },
+  { label: 'Resources', href: '/resources', isPath: true },
+  { label: 'Team', href: '/team', isPath: true },
+  { label: 'Gallery', href: '/gallery', isPath: true },
 ];
 
 export default function Navbar() {
   const { currentUser, userRole, logOut } = useAuth();
-  const navigate   = useNavigate();
-  const location   = useLocation();
+  const { openEmergeExperience } = useEmergeExperience();
+  const navigate = useNavigate();
+  const location = useLocation();
   const isHomePage = location.pathname === '/';
 
-  const [scrolled,      setScrolled]      = useState(false);
-  const [mobileOpen,    setMobileOpen]    = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
-  const [avatarOpen,    setAvatarOpen]    = useState(false);
+  const [avatarOpen, setAvatarOpen] = useState(false);
   const avatarRef = useRef<HTMLDivElement>(null);
 
   // ── Scroll tracking ─────────────────────────────────────────────────────────
@@ -69,7 +71,7 @@ export default function Navbar() {
 
   const handleNavClick = (link: typeof NAV_LINKS[0]) => {
     setMobileOpen(false);
-    
+
     if (link.isPath) {
       navigate(link.href);
       window.scrollTo(0, 0);
@@ -99,11 +101,10 @@ export default function Navbar() {
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.1 }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          scrolled || !isHomePage
-            ? 'py-3 bg-[#030712]/90 backdrop-blur-xl border-b border-white/5'
-            : 'py-5 bg-transparent'
-        }`}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled || !isHomePage
+          ? 'py-3 bg-[#030712]/90 backdrop-blur-xl border-b border-white/5'
+          : 'py-5 bg-transparent'
+          }`}
       >
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
 
@@ -133,7 +134,7 @@ export default function Navbar() {
 
             {/* Nav links — locked ones show a lock icon if not signed in */}
             {NAV_LINKS.map((link) => {
-              const isActive  = link.isPath 
+              const isActive = link.isPath
                 ? (link.href === '/' ? location.pathname === '/' : location.pathname.startsWith(link.href))
                 : isHomePage && activeSection === link.href.replace('#', '');
 
@@ -141,21 +142,35 @@ export default function Navbar() {
                 <button
                   key={link.label}
                   onClick={() => handleNavClick(link)}
-                  className={`relative flex items-center gap-1 text-sm font-medium transition-colors duration-300 group ${
-                    isActive
-                      ? 'text-sky-400'
-                      : 'text-white/70 hover:text-white'
-                  }`}
+                  className={`relative flex items-center gap-1 text-sm font-medium transition-colors duration-300 group ${isActive
+                    ? 'text-sky-400'
+                    : 'text-white/70 hover:text-white'
+                    }`}
                 >
                   {link.label}
                   <span
-                    className={`absolute -bottom-1 left-0 h-[1px] bg-sky-400 transition-all duration-300 ${
-                      isActive ? 'w-full' : 'w-0 group-hover:w-full'
-                    }`}
+                    className={`absolute -bottom-1 left-0 h-[1px] bg-sky-400 transition-all duration-300 ${isActive ? 'w-full' : 'w-0 group-hover:w-full'
+                      }`}
                   />
                 </button>
               );
             })}
+
+            {/* Dedicated EMERGE 2026 Entry Button */}
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.96 }}
+              onClick={openEmergeExperience}
+              className="relative group px-4 py-1.5 rounded-full border border-cyan-500/40 bg-gradient-to-r from-[#061A36]/90 to-[#001F45]/90 text-white font-medium text-xs tracking-wider flex items-center gap-2 shadow-[0_0_15px_rgba(24,184,219,0.25)] hover:border-orange-500/60 hover:shadow-[0_0_20px_rgba(255,134,27,0.35)] transition-all cursor-pointer"
+            >
+              <span className="w-2 h-2 rounded-full bg-[#FF861B] animate-pulse" />
+              <span className="bg-gradient-to-r from-[#F7F5F0] via-cyan-300 to-[#FF861B] bg-clip-text text-transparent font-bold">
+                EMERGE 2026
+              </span>
+              <span className="text-[10px] text-cyan-400 group-hover:translate-x-0.5 transition-transform">
+                ✦
+              </span>
+            </motion.button>
 
             {/* Sign In CTA — shows when logged out */}
             {!currentUser && (
@@ -212,11 +227,10 @@ export default function Navbar() {
                           {currentUser.email}
                         </p>
                         {userRole && (
-                          <span className={`inline-flex items-center mt-2 ml-5 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
-                            userRole === 'ecell_member'
-                              ? 'bg-violet-500/15 border-violet-500/25 text-violet-400'
-                              : 'bg-sky-500/15 border-sky-500/25 text-sky-400'
-                          }`}>
+                          <span className={`inline-flex items-center mt-2 ml-5 px-2 py-0.5 rounded-full text-[10px] font-bold border ${userRole === 'ecell_member'
+                            ? 'bg-violet-500/15 border-violet-500/25 text-violet-400'
+                            : 'bg-sky-500/15 border-sky-500/25 text-sky-400'
+                            }`}>
                             {userRole === 'ecell_member' ? '⚡ E-Cell Member' : '🎓 Student'}
                           </span>
                         )}
@@ -268,7 +282,7 @@ export default function Navbar() {
             className="fixed top-0 left-0 right-0 bottom-0 z-40 bg-[#030712]/95 backdrop-blur-xl flex flex-col items-center justify-center gap-7"
           >
             {NAV_LINKS.map((link, i) => {
-              const isActive = link.isPath 
+              const isActive = link.isPath
                 ? (link.href === '/' ? location.pathname === '/' : location.pathname.startsWith(link.href))
                 : isHomePage && activeSection === link.href.replace('#', '');
 
@@ -279,11 +293,10 @@ export default function Navbar() {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.07 }}
                   onClick={() => handleNavClick(link)}
-                  className={`flex items-center gap-2 text-2xl font-semibold transition-colors ${
-                    isActive
-                      ? 'text-sky-400'
-                      : 'text-white/80 hover:text-sky-400'
-                  }`}
+                  className={`flex items-center gap-2 text-2xl font-semibold transition-colors ${isActive
+                    ? 'text-sky-400'
+                    : 'text-white/80 hover:text-sky-400'
+                    }`}
                 >
                   {link.label}
                 </motion.button>
@@ -330,6 +343,24 @@ export default function Navbar() {
                 </button>
               </motion.div>
             )}
+
+            {/* Mobile EMERGE 2026 Entry Button */}
+            <motion.button
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.35 }}
+              onClick={() => {
+                setMobileOpen(false);
+                openEmergeExperience();
+              }}
+              className="px-6 py-3 rounded-full border border-cyan-500/40 bg-gradient-to-r from-[#061A36] to-[#001F45] text-white font-bold text-sm tracking-widest flex items-center gap-2.5 shadow-[0_0_25px_rgba(24,184,219,0.3)] hover:border-orange-500/60"
+            >
+              <span className="w-2.5 h-2.5 rounded-full bg-[#FF861B] animate-pulse" />
+              <span className="bg-gradient-to-r from-[#F7F5F0] via-cyan-300 to-[#FF861B] bg-clip-text text-transparent">
+                EMERGE 2026
+              </span>
+              <span className="text-xs text-cyan-400">✦</span>
+            </motion.button>
           </motion.div>
         )}
       </AnimatePresence>

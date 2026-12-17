@@ -4,6 +4,7 @@ import dotenv  from 'dotenv';
 import authRoutes from './routes/auth';
 import inquiryRoutes from './routes/inquiry';
 import applicationRoutes from './routes/application';
+import emergeRegistrationRoutes from './routes/emergeRegistration';
 import { connectDB } from './config/db';
 
 dotenv.config();
@@ -40,6 +41,7 @@ app.get('/health', (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/inquiries', inquiryRoutes);
 app.use('/api/applications', applicationRoutes);
+app.use('/api/emerge-registrations', emergeRegistrationRoutes);
 
 // ── Start ─────────────────────────────────────────────────────────────────────
 if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {

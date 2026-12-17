@@ -3,12 +3,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   Zap, Users, Calendar, FileText, Bell, LogOut,
-  TrendingUp, PlusCircle, Settings, ChevronRight,
-  Activity, Award, BarChart2, Star, Rocket,
+  BarChart2, Star, Rocket,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import GlobalBackground from '../components/GlobalBackground';
 import Navbar from '../components/Navbar';
+import EmergeRegistrationsPanel from '../components/EmergeRegistrationsPanel';
 
 // ── Fade animation ────────────────────────────────────────────────────────────
 const fadeUp = (delay = 0) => ({
@@ -41,34 +41,6 @@ const STATS = [
   { label: 'Applications',    value: 132, icon: FileText,  color: 'emerald', suffix: '' },
   { label: 'Events This Month', value: 3, icon: BarChart2, color: 'amber',   suffix: '' },
 ];
-
-// ── Quick actions ─────────────────────────────────────────────────────────────
-const ACTIONS = [
-  { icon: Rocket,      label: 'BEST Platform',    color: 'sky',    desc: 'BVRIT Startup Ecosystem',  href: '/best' },
-  { icon: Award,       label: 'BEST Management',  color: 'violet', desc: 'Manage Talent & Growth',   href: '/best/admin' },
-  { icon: PlusCircle,  label: 'Create Event',     color: 'sky',    desc: 'Schedule a new event'      },
-  { icon: Users,       label: 'Manage Members',   color: 'violet', desc: 'View the member roster'    },
-  { icon: FileText,    label: 'Applications',     color: 'emerald',desc: 'Review join applications'  },
-  { icon: TrendingUp,  label: 'Analytics',        color: 'amber',  desc: 'See platform insights'     },
-  { icon: Award,       label: 'Achievements',     color: 'sky',    desc: 'Track milestones'          },
-  { icon: Settings,    label: 'Settings',         color: 'violet', desc: 'Manage cell preferences'   },
-];
-
-// ── Recent activity feed ──────────────────────────────────────────────────────
-const FEED = [
-  { id: 1, text: 'New application received from Rahul Mehra',  time: '2m ago',  type: 'application' },
-  { id: 2, text: 'Startup Pitch Workshop marked as confirmed', time: '1h ago',  type: 'event'       },
-  { id: 3, text: 'Priya Singh joined as E-Cell Member',       time: '3h ago',  type: 'member'      },
-  { id: 4, text: 'IdeaThon 2026 registration opened',         time: '1d ago',  type: 'event'       },
-  { id: 5, text: '12 new students visited the portal today',  time: '1d ago',  type: 'insight'     },
-];
-
-const feedDot: Record<string, string> = {
-  application: 'bg-emerald-400',
-  event:       'bg-sky-400',
-  member:      'bg-violet-400',
-  insight:     'bg-amber-400',
-};
 
 const tagColor: Record<string, string> = {
   sky:     'bg-sky-500/15 text-sky-400 border-sky-500/25',
@@ -200,60 +172,10 @@ export default function EcellDashboard() {
           </div>
         </motion.div>
 
-        <div className="grid lg:grid-cols-3 gap-6">
-          {/* ── Quick Actions (2/3 width) ─────────────────────────────────── */}
-          <motion.div className="lg:col-span-2" {...fadeUp(0.28)}>
-            <div className="rounded-3xl border border-white/[0.07] bg-white/[0.02] backdrop-blur-xl p-6 h-full">
-              <h2 className="font-bold text-white text-base flex items-center gap-2 mb-5">
-                <Activity size={16} className="text-violet-400" /> Quick Actions
-              </h2>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {ACTIONS.map((action) => (
-                  <button
-                    key={action.label}
-                    onClick={() => 'href' in action && action.href && navigate(action.href)}
-                    className="flex flex-col items-start gap-3 p-4 rounded-2xl border border-white/[0.06] bg-white/[0.02] hover:border-white/15 hover:bg-white/[0.04] transition-all group text-left"
-                  >
-                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${tagColor[action.color]} border`}>
-                      <action.icon size={16} />
-                    </div>
-                    <div>
-                      <p className="text-sm font-bold text-white/90 group-hover:text-white transition-colors">{action.label}</p>
-                      <p className="text-[11px] text-white/35 mt-0.5 leading-tight">{action.desc}</p>
-                    </div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-
-          {/* ── Activity Feed (1/3 width) ─────────────────────────────────── */}
-          <motion.div {...fadeUp(0.33)}>
-            <div className="rounded-3xl border border-white/[0.07] bg-white/[0.02] backdrop-blur-xl p-6 h-full">
-              <div className="flex items-center justify-between mb-5">
-                <h2 className="font-bold text-white text-base flex items-center gap-2">
-                  <Activity size={16} className="text-sky-400" /> Activity
-                </h2>
-                <button className="text-xs text-sky-400/70 hover:text-sky-400 transition-colors flex items-center gap-1">
-                  All <ChevronRight size={12} />
-                </button>
-              </div>
-              <div className="space-y-4">
-                {FEED.map((item) => (
-                  <div key={item.id} className="flex gap-3">
-                    <div className="mt-1.5 shrink-0">
-                      <span className={`block w-2 h-2 rounded-full ${feedDot[item.type]}`} />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs text-white/70 leading-snug">{item.text}</p>
-                      <p className="text-[10px] text-white/30 mt-1">{item.time}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </motion.div>
-        </div>
+        {/* ── EMERGE Registrations & Screenshots ───────────────────────────── */}
+        <motion.div {...fadeUp(0.28)}>
+          <EmergeRegistrationsPanel />
+        </motion.div>
 
       </main>
     </div>

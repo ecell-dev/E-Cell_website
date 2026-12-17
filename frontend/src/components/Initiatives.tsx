@@ -1,7 +1,8 @@
 import { useState, useRef } from 'react';
 import { motion, useInView, AnimatePresence } from 'framer-motion';
-import { Code2, BookOpen, TrendingUp, Lightbulb, Users, Globe, ChevronDown, Calendar, MapPin } from 'lucide-react';
+import { Code2, BookOpen, TrendingUp, Lightbulb, Users, Globe, ChevronDown, Calendar, MapPin, ArrowRight } from 'lucide-react';
 import { staggerContainer, fadeInUp } from '../animations/variants';
+import { useEmergeExperience } from '../contexts/EmergeContext';
 
 const initiatives = [
   {
@@ -52,6 +53,7 @@ const initiatives = [
 ];
 
 export default function Initiatives({ hideHeader = false, limit }: { hideHeader?: boolean; limit?: number }) {
+  const { openEmergeExperience } = useEmergeExperience();
   const [expanded, setExpanded] = useState<number | null>(null);
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-100px' });
@@ -165,6 +167,17 @@ export default function Initiatives({ hideHeader = false, limit }: { hideHeader?
                             {item.location}
                           </div>
                         </div>
+                        {item.title === 'Emerge' && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openEmergeExperience();
+                            }}
+                            className="mt-4 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#FF8A1F] to-[#FF6F00] text-[#03142B] font-bold text-xs tracking-wider uppercase flex items-center justify-center gap-2 hover:shadow-[0_0_20px_rgba(255,138,31,0.4)] transition-all"
+                          >
+                            Register &amp; Enter EMERGE&apos;26 <ArrowRight size={14} />
+                          </button>
+                        )}
                       </div>
                     </motion.div>
                   )}

@@ -1,41 +1,43 @@
 import { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 
-import { AuthProvider }     from './contexts/AuthContext';
-import ProtectedRoute       from './components/ProtectedRoute';
-import GlobalBackground     from './components/GlobalBackground';
-import Navbar               from './components/Navbar';
-import Hero                 from './components/Hero';
-import About                from './components/About';
-import Initiatives          from './components/Initiatives';
-import ResourcesSection    from './components/ResourcesSection';
-import Contact              from './components/Contact';
-import Footer               from './components/Footer';
-import Login                from './pages/Login';
-import Signup               from './pages/Signup';
-import StudentDashboard     from './pages/StudentDashboard';
-import EcellDashboard       from './pages/EcellDashboard';
-import Testimonials         from './components/Testimonials';
-import JoinUsPage           from './pages/JoinUsPage';
-import GalleryPage          from './pages/GalleryPage';
-import TeamPage             from './pages/TeamPage';
-import ChangePassword       from './pages/ChangePassword';
-import Speakers             from './components/Speakers';
-import InitiativesPage      from './pages/InitiativesPage';
-import AboutPage            from './pages/AboutPage';
-import ResourcesPage        from './pages/ResourcesPage';
-import BlogPostPage         from './pages/BlogPostPage';
-import BestLanding          from './pages/BestLanding';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { EmergeExperienceProvider } from './contexts/EmergeContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import GlobalBackground from './components/GlobalBackground';
+import Navbar from './components/Navbar';
+import Hero from './components/Hero';
+import About from './components/About';
+import Initiatives from './components/Initiatives';
+import ResourcesSection from './components/ResourcesSection';
+import Contact from './components/Contact';
+import Footer from './components/Footer';
+import Login from './pages/Login';
+import Signup from './pages/Signup';
+import StudentDashboard from './pages/StudentDashboard';
+import EcellDashboard from './pages/EcellDashboard';
+import Testimonials from './components/Testimonials';
+import JoinUsPage from './pages/JoinUsPage';
+import GalleryPage from './pages/GalleryPage';
+import TeamPage from './pages/TeamPage';
+import ChangePassword from './pages/ChangePassword';
+import Speakers from './components/Speakers';
+import InitiativesPage from './pages/InitiativesPage';
+import AboutPage from './pages/AboutPage';
+import ResourcesPage from './pages/ResourcesPage';
+import BlogPostPage from './pages/BlogPostPage';
+import EmergePage from './pages/EmergePage';
+import BestLanding from './pages/BestLanding';
 import BestStudentDashboard from './pages/BestStudentDashboard';
-import BestAdminDashboard   from './pages/BestAdminDashboard';
+import BestAdminDashboard from './pages/BestAdminDashboard';
 
 // ── Dashboard Redirect ────────────────────────────────────────────────────────
 function DashboardRedirect() {
   const { userRole, roleLoading } = useAuth();
-  
+
   if (roleLoading) return null;
-  
+
   return <Navigate to={userRole === 'ecell_member' ? '/ecell-dashboard' : '/student-dashboard'} replace />;
 }
 
@@ -58,12 +60,19 @@ function HomePage() {
   );
 }
 
+function ConditionalBackground() {
+  const location = useLocation();
+  if (location.pathname === '/emerge') return null;
+  return <GlobalBackground />;
+}
+
 // ── App root ──────────────────────────────────────────────────────────────────
 export default function App() {
   return (
     <AuthProvider>
       <Router>
-        <GlobalBackground />
+        <EmergeExperienceProvider>
+          <ConditionalBackground />
 
         <motion.div
           initial={{ opacity: 0 }}
@@ -73,10 +82,10 @@ export default function App() {
         >
           <Routes>
             {/* ── Public ─────────────────────────────────────────────── */}
-            <Route path="/"         element={<HomePage />} />
-            <Route path="/login"    element={<Login />}    />
-            <Route path="/signup"   element={<Signup />}   />
-            
+            <Route path="/" element={<HomePage />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
+
             {/* ── New Pages ──────────────────────────────────────────── */}
             <Route
               path="/join"
@@ -86,37 +95,38 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
-            <Route path="/about"       element={<AboutPage />}       />
-            <Route path="/resources"   element={<ResourcesPage />}   />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/resources" element={<ResourcesPage />} />
             <Route path="/resources/:slug" element={<BlogPostPage />} />
-            <Route path="/gallery"     element={<GalleryPage />}     />
-            <Route path="/team"        element={<TeamPage />}        />
+            <Route path="/gallery" element={<GalleryPage />} />
+            <Route path="/team" element={<TeamPage />} />
             <Route path="/initiatives" element={<InitiativesPage />} />
-            
+            <Route path="/emerge" element={<EmergePage />} />
+
             {/* ── BEST Ecosystem (Member Only) ─────────────────────────── */}
-            <Route 
-              path="/best" 
+            <Route
+              path="/best"
               element={
                 <ProtectedRoute requiredRole="ecell_member">
                   <BestLanding />
                 </ProtectedRoute>
-              } 
+              }
             />
-            <Route 
-              path="/best/dashboard" 
+            <Route
+              path="/best/dashboard"
               element={
                 <ProtectedRoute requiredRole="ecell_member">
                   <BestStudentDashboard />
                 </ProtectedRoute>
-              } 
+              }
             />
-            <Route 
-              path="/best/admin" 
+            <Route
+              path="/best/admin"
               element={
                 <ProtectedRoute requiredRole="ecell_member">
                   <BestAdminDashboard />
                 </ProtectedRoute>
-              } 
+              }
             />
 
             <Route
@@ -161,7 +171,8 @@ export default function App() {
             {/* ── Catch-all ──────────────────────────────────────────── */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </motion.div>
+          </motion.div>
+        </EmergeExperienceProvider>
       </Router>
     </AuthProvider>
   );
